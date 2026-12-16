@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>희의 사회교실 - 고1 통합사회 경제체제 골든벨</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans KR & Outfit (선명한 한글 가독성과 세련된 숫자 타이포그래피) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tone.js CDN (외부 음원 없이 브라우저에서 실시간 퀴즈쇼 효과음 합성) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            display: ['"Outfit"', '"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            royal: {
+              950: '#060b19',
+              900: '#0c152d',
+              800: '#142247',
+              700: '#1e3266',
+            },
+            gold: {
+              200: '#fef08a',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 기본 배경 및 스튜디오 조명 효과 */
+    body {
+      background-color: #060b19;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(250, 204, 21, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.14) 0%, transparent 50%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+
+    /* 글래스모피즘 패널 */
+    .glass-panel {
+      background: rgba(15, 23, 48, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+    }
+
+    /* 골드 그라데이션 텍스트 */
+    .gold-text {
+      background: linear-gradient(135deg, #fef9c3 0%, #facc15 45%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* 골드 버튼 스타일 */
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+      color: #0f172a;
+      box-shadow: 0 8px 25px -4px rgba(234, 179, 8, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 12px 32px -4px rgba(250, 204, 21, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .btn-gold:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    /* 3D 느낌의 일반 컨트롤 버튼 */
+    .btn-studio {
+      background: rgba(30, 41, 75, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-studio:hover {
+      background: rgba(45, 62, 110, 0.95);
+      border-color: rgba(250, 204, 21, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* 객관식 보기 카드 */
+    .option-card {
+      background: rgba(20, 34, 71, 0.72);
+      border: 2px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .option-card:hover:not(.revealed) {
+      border-color: rgba(250, 204, 21, 0.65);
+      background: rgba(30, 50, 102, 0.9);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.5);
+    }
+    .option-card.selected-preview {
+      border-color: #38bdf8;
+      background: rgba(14, 116, 144, 0.35);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+    .option-card.correct-answer {
+      border-color: #facc15 !important;
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.28) 0%, rgba(16, 185, 129, 0.25) 100%) !important;
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.45), inset 0 0 18px rgba(250, 204, 21, 0.2);
+      transform: scale(1.02);
+      z-index: 2;
+    }
+    .option-card.wrong-dim {
+      opacity: 0.36;
+      filter: grayscale(40%);
+      transform: scale(0.985);
+    }
+
+    /* 애니메이션 정의 */
+    @keyframes floatBell {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-8px) rotate(-4deg); }
+      75% { transform: translateY(-6px) rotate(4deg); }
+    }
+    .animate-bell {
+      animation: floatBell 3.6s ease-in-out infinite;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUpFade 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { transform: scale(1.04); box-shadow: 0 0 24px 6px rgba(239, 68, 68, 0.4); }
+    }
+    .timer-urgent {
+      animation: pulseUrgent 0.8s ease-in-out infinite;
+    }
+
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.28); color: #fde047; }
+      100% { transform: scale(1); }
+    }
+    .score-pop {
+      animation: scorePop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.45s ease-in-out;
+    }
+
+    /* 숫자 정렬 (타이머 및 점수 흔들림 방지) */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(250, 204, 21, 0.55);
+    }
+
+    /* 컨페티 캔버스 */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold-400 selection:text-slate-950">
+
+  <!-- 폭죽/꽃가루 효과용 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center pointer-events-none w-full max-w-md px-4"></div>
+
+  <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-gold-400/30 animate-slide-up">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-gold-400/20 text-gold-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <h3 id="confirm-title" class="text-xl font-bold text-white">확인</h3>
+      </div>
+      <p id="confirm-message" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">진행하시겠습니까?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" class="px-4 py-2.5 rounded-xl btn-studio text-slate-200 font-semibold text-sm">취소</button>
+        <button id="confirm-ok" class="px-5 py-2.5 rounded-xl btn-gold font-bold text-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전체 문항·해설 복습 모달 -->
+  <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-6">
+    <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col border border-gold-400/30 overflow-hidden animate-slide-up">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-royal-900/80">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">📚</span>
+          <div>
+            <h3 class="text-lg sm:text-xl font-black text-white">희의 사회교실 · 경제체제 핵심 해설집</h3>
+            <p class="text-xs text-slate-400">총 10문항의 정답과 교과 핵심 정리를 한눈에 복습하세요.</p>
+          </div>
+        </div>
+        <button onclick="closeReviewModal()" class="p-2 rounded-xl btn-studio text-slate-300 hover:text-white" aria-label="닫기">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="review-content" class="p-4 sm:p-6 overflow-y-auto space-y-4">
+        <!-- JS로 동적 생성 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: 대기 및 모둠 설정 화면 (SETUP SCREEN)                           -->
+  <!-- ===================================================================== -->
+  <main id="view-setup" class="min-h-screen flex flex-col justify-center items-center px-4 py-8 sm:py-12">
+    <div class="w-full max-w-5xl animate-slide-up">
+      <!-- 상단 타이틀 영역 -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-400/15 border border-gold-400/35 text-gold-300 text-xs sm:text-sm font-bold tracking-wide mb-4">
+          <span>🏫 고등학교 1학년 통합사회</span>
+          <span class="text-gold-400/50">|</span>
+          <span>시장 경제와 금융 · 경제체제 골든벨</span>
+        </div>
+
+        <div class="flex justify-center items-center gap-3 sm:gap-4 mb-3">
+          <!-- 골든벨 SVG 아이콘 -->
+          <div class="animate-bell drop-shadow-[0_0_20px_rgba(250,204,21,0.55)]">
+            <svg class="w-12 h-12 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="bellGold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FEF08A"/>
+                  <stop offset="0.5" stop-color="#FACC15"/>
+                  <stop offset="1" stop-color="#B45309"/>
+                </linearGradient>
+              </defs>
+              <path d="M32 6C28.5 6 26 8.5 26 11.5V13.2C18.5 15.8 14 23 14 32V42L9 48V51H55V48L50 42V32C50 23 45.5 15.8 38 13.2V11.5C38 8.5 35.5 6 32 6Z" fill="url(#bellGold)" stroke="#FEF9C3" stroke-width="2"/>
+              <path d="M25 53C25.8 56.8 28.6 59 32 59C35.4 59 38.2 56.8 39 53H25Z" fill="#EAB308"/>
+              <path d="M22 24C23.5 20 26.5 17.5 30 17" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-black tracking-tight gold-text drop-shadow-sm">
+            희의 사회교실
+          </h1>
+        </div>
+        <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto">
+          자본주의의 전개부터 혼합 경제·시장 실패까지, <strong class="text-white">객관식 10문항</strong>으로 겨루는 모둠 대항 퀴즈쇼
+        </p>
+      </div>
+
+      <!-- 설정 대시보드 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- 좌측: 모둠 구성 설정 (7 cols) -->
+        <section class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                  <span>👥</span> 참가 모둠 설정
+                  <span id="setup-team-count" class="text-xs px-2.5 py-0.5 rounded-full bg-gold-400/20 text-gold-300 font-bold">6개 모둠</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">모둠 이름을 클릭해 반 분위기에 맞게 수정할 수 있어요. (2~8모둠)</p>
+              </div>
+              <button onclick="addTeam()" id="btn-add-team" class="px-3.5 py-2 rounded-xl btn-studio text-gold-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                모둠 추가
+              </button>
+            </div>
+
+            <div id="setup-team-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[290px] overflow-y-auto pr-1">
+              <!-- JS로 동적 렌더링 -->
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span>💡 팁: 수업 중 미니 화이트보드나 손을 들어 정답을 확인해 보세요.</span>
+            <button onclick="resetDefaultTeams()" class="text-slate-300 hover:text-gold-300 underline underline-offset-4">기본 6모둠으로 초기화</button>
+          </div>
+        </section>
+
+        <!-- 우측: 퀴즈쇼 진행 옵션 (5 cols) -->
+        <section class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 flex flex-col justify-between gap-5">
+          <div class="space-y-5">
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span>⚙️</span> 수업 진행 옵션
+            </h2>
+
+            <!-- 타이머 시간 선택 -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-300 mb-2">문항별 제한 시간</label>
+              <div class="grid grid-cols-4 gap-2" id="timer-presets">
+                <button type="button" data-sec="15" onclick="setTimerDuration(15)" class="timer-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio">15초</button>
+                <button type="button" data-sec="20" onclick="setTimerDuration(20)" class="timer-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio">20초</button>
+                <button type="button" data-sec="30" onclick="setTimerDuration(30)" class="timer-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio">30초</button>
+                <button type="button" data-sec="45" onclick="setTimerDuration(45)" class="timer-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio">45초</button>
+              </div>
+            </div>
+
+            <!-- 문항당 기본 점수 -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-300 mb-2">정답 기본 배점 <span class="text-xs text-slate-400 font-normal">(진행 중 ×2 찬스 가능)</span></label>
+              <div class="grid grid-cols-3 gap-2" id="points-presets">
+                <button type="button" data-pts="10" onclick="setPointsPerQuestion(10)" class="points-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio">10점</button>
+                <button type="button" data-pts="50" onclick="setPointsPerQuestion(50)" class="points-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio">50점</button>
+                <button type="button" data-pts="100" onclick="setPointsPerQuestion(100)" class="points-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio">100점</button>
+              </div>
+            </div>
+
+            <!-- 사운드 & 타이머 자동 시작 토글 -->
+            <div class="space-y-3 pt-1">
+              <label class="flex items-center justify-between p-3 rounded-2xl bg-royal-900/60 border border-white/5 cursor-pointer hover:border-white/15 transition">
+                <div>
+                  <div class="text-sm font-bold text-white">🔊 퀴즈쇼 효과음</div>
+                  <div class="text-xs text-slate-400">카운트다운·정답 공개·팡파레 사운드</div>
+                </div>
+                <input type="checkbox" id="toggle-sound-setup" checked onchange="toggleSound(this.checked)" class="w-5 h-5 accent-yellow-400 cursor-pointer" />
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-2xl bg-royal-900/60 border border-white/5 cursor-pointer hover:border-white/15 transition">
+                <div>
+                  <div class="text-sm font-bold text-white">⏱️ 문제 전환 시 타이머 자동 시작</div>
+                  <div class="text-xs text-slate-400">끄면 선생님이 문제를 읽은 뒤 직접 시작</div>
+                </div>
+                <input type="checkbox" id="toggle-autostart-setup" onchange="toggleAutoStart(this.checked)" class="w-5 h-5 accent-yellow-400 cursor-pointer" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 단축키 안내 미니 박스 -->
+          <div class="p-3 rounded-2xl bg-slate-950/50 border border-white/5 text-xs text-slate-400 flex flex-wrap gap-x-3 gap-y-1">
+            <span class="text-slate-300 font-semibold">⌨️ 수업 단축키:</span>
+            <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">Space</kbd> 타이머</span>
+            <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">Enter</kbd> 정답 공개</span>
+            <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">←/→</kbd> 문항 이동</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- 시작 버튼 영역 -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button onclick="startQuizShow()" class="w-full sm:w-auto px-12 py-4 rounded-2xl btn-gold font-black text-xl sm:text-2xl tracking-tight flex items-center justify-center gap-3">
+          <span>🔔</span>
+          <span>골든벨 퀴즈쇼 시작하기</span>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: 메인 퀴즈쇼 진행 화면 (MAIN QUIZ STAGE)                         -->
+  <!-- ===================================================================== -->
+  <div id="view-quiz" class="hidden min-h-screen flex flex-col">
+    <!-- 상단 스튜디오 헤더 바 -->
+    <header class="sticky top-0 z-30 bg-royal-950/85 backdrop-blur-md border-b border-white/10 px-3 sm:px-6 py-3">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- 좌측: 로고 및 진행률 점프바 -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🔔</span>
+            <div class="leading-tight">
+              <div class="text-xs text-gold-300 font-bold tracking-wider">고1 통합사회 · 경제체제</div>
+              <div class="text-sm sm:text-base font-black text-white">희의 사회교실</div>
+            </div>
+          </div>
+
+          <!-- 1~10 문항 빠른 이동 네비게이터 (중형 이상 화면) -->
+          <nav id="question-pills" class="hidden xl:flex items-center gap-1.5 ml-2 pl-4 border-l border-white/10" aria-label="문항 이동">
+            <!-- JS 동적 생성 -->
+          </nav>
+        </div>
+
+        <!-- 우측: 수업 편의 도구 -->
+        <div class="flex items-center gap-2">
+          <!-- 더블 찬스(x2) 토글 -->
+          <button id="btn-double-chance" onclick="toggleDoubleChance()" class="px-3 py-2 rounded-xl btn-studio text-xs sm:text-sm font-bold flex items-center gap-1.5 text-slate-200" title="현재 문항 배점을 2배로 설정">
+            <span>⚡</span>
+            <span>×2 찬스</span>
+          </button>
+
+          <!-- 사운드 토글 -->
+          <button id="btn-sound-quiz" onclick="toggleSound(!state.soundEnabled)" class="p-2.5 rounded-xl btn-studio text-slate-200" title="효과음 켜기/끄기" aria-label="효과음 토글">
+            <span id="sound-icon-quiz">🔊</span>
+          </button>
+
+          <!-- 전체화면 토글 -->
+          <button onclick="toggleFullscreen()" class="hidden sm:flex p-2.5 rounded-xl btn-studio text-slate-200" title="전체화면 전환" aria-label="전체화면">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+          </button>
+
+          <!-- 처음으로 -->
+          <button onclick="confirmReturnToSetup()" class="px-3 py-2 rounded-xl btn-studio text-xs sm:text-sm font-semibold text-slate-300 hover:text-white">
+            ⚙️ 설정
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 메인 컨텐츠: 좌측 문제 무대 + 우측 실시간 점수판 -->
+    <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 좌측/중앙 메인 퀴즈 무대 (8 cols on lg, 9 cols on xl) -->
+      <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+
+        <!-- 문항 헤더 & 타이머 컨트롤 패널 -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <!-- 문항 번호 및 주제 태그 -->
+          <div class="flex items-center gap-3 flex-wrap">
+            <div class="px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-gold-400 to-amber-500 text-slate-950 font-display font-black text-lg sm:text-xl tracking-tight shadow-lg shadow-gold-500/20">
+              Q <span id="q-number-display">01</span><span class="text-slate-900/60 text-sm font-bold"> / 10</span>
+            </div>
+            <span id="q-category-badge" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-bold">
+              경제체제의 유형
+            </span>
+            <span id="q-points-badge" class="px-3 py-1.5 rounded-xl bg-gold-400/15 border border-gold-400/35 text-gold-300 text-xs sm:text-sm font-bold">
+              배점 +100점
+            </span>
+          </div>
+
+          <!-- 인터랙티브 타이머 위젯 -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 bg-royal-950/70 px-4 py-2 rounded-2xl border border-white/10">
+            <div class="flex items-center gap-3">
+              <div id="timer-badge" class="font-display font-black text-2xl sm:text-3xl tabular-nums text-white min-w-[78px] text-center rounded-xl px-2 py-0.5 transition-colors">
+                00:20
+              </div>
+              <div class="w-24 sm:w-32 h-2.5 bg-slate-800 rounded-full overflow-hidden hidden sm:block">
+                <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-500 rounded-full transition-all duration-200" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-1 shadow-md">
+                <span id="timer-btn-icon">▶</span>
+                <span id="timer-btn-text">시작</span>
+              </button>
+              <button onclick="resetTimer()" class="p-2 rounded-xl btn-studio text-slate-300 hover:text-white" title="타이머 초기화 (R)" aria-label="타이머 초기화">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 모바일용 상단 타이머 진행바 -->
+        <div class="sm:hidden w-full h-2 bg-slate-800 rounded-full overflow-hidden -mt-2">
+          <div id="timer-bar-mobile" class="h-full bg-gradient-to-r from-emerald-400 via-gold-400 to-amber-500 rounded-full transition-all duration-200" style="width: 100%;"></div>
+        </div>
+
+        <!-- 문제 본문 카드 -->
+        <div id="question-stage-card" class="glass-panel rounded-3xl p-6 sm:p-8 lg:p-10 relative overflow-hidden">
+          <!-- 은은한 상단 장식선 -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold-400/70 to-transparent"></div>
+
+          <!-- 문제 텍스트 -->
+          <div class="mb-7 sm:mb-9">
+            <h2 id="q-text" class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-relaxed tracking-tight break-keep">
+              문제가 여기에 표시됩니다.
+            </h2>
+          </div>
+
+          <!-- 4지선다 객관식 보기 그리드 -->
+          <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+            <!-- JS로 4개 보기 동적 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 정답 공개 후 펼쳐지는 [핵심 해설 + 모둠 일괄 점수 지급] 패널 -->
+        <div id="reveal-panel" class="hidden glass-panel rounded-3xl p-5 sm:p-6 border border-gold-400/40 animate-slide-up space-y-5">
+          <!-- 핵심 해설 -->
+          <div class="flex items-start gap-3.5 bg-emerald-500/10 border border-emerald-400/25 rounded-2xl p-4">
+            <div class="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-lg shrink-0 mt-0.5">
+              💡
+            </div>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 mb-1">통합사회 핵심 해설</div>
+              <p id="q-explanation" class="text-sm sm:text-base text-slate-100 leading-relaxed break-keep"></p>
+            </div>
+          </div>
+
+          <!-- 정답 모둠 빠른 선택 및 점수 지급 바 -->
+          <div class="bg-royal-950/70 border border-white/10 rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🏆</span>
+                <h3 class="text-sm sm:text-base font-bold text-white">정답 맞힌 모둠 선택하기</h3>
+                <span id="award-status-tag" class="hidden text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">지급 완료</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="selectAllTeamsForAward()" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 font-semibold transition">전체 선택</button>
+                <button onclick="clearTeamSelectionForAward()" class="text-xs px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 font-semibold transition">선택 해제</button>
+              </div>
+            </div>
+
+            <div id="award-team-pills" class="flex flex-wrap gap-2 mb-4">
+              <!-- JS로 모둠 선택 토글 버튼 렌더링 -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+              <span id="award-helper-text" class="text-xs sm:text-sm text-slate-400">
+                칠판/화이트보드 정답을 확인하고 해당 모둠을 클릭하세요.
+              </span>
+              <div class="flex items-center gap-2">
+                <button id="btn-undo-award" onclick="undoCurrentQuestionAward()" class="hidden px-3.5 py-2.5 rounded-xl btn-studio text-xs sm:text-sm font-bold text-rose-300 hover:text-rose-200">
+                  ↩ 직전 지급 취소
+                </button>
+                <button id="btn-apply-award" onclick="applySelectedTeamAwards()" class="px-5 py-2.5 rounded-xl btn-gold font-black text-sm sm:text-base flex items-center gap-2">
+                  <span>✨</span>
+                  <span id="btn-apply-award-text">선택 모둠 점수 지급</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 컨트롤 바 (이전 / 정답 공개 / 다음 문항) -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button id="btn-prev-q" onclick="navigateQuestion(-1)" class="px-4 sm:px-5 py-3 rounded-2xl btn-studio text-slate-200 font-bold text-sm sm:text-base flex items-center gap-2 disabled:opacity-35 disabled:pointer-events-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+            <span>이전 문제</span>
+          </button>
+
+          <div class="flex items-center gap-3 flex-1 sm:flex-none justify-end">
+            <button id="btn-reveal-answer" onclick="revealAnswer()" class="flex-1 sm:flex-none px-7 sm:px-9 py-3.5 rounded-2xl btn-gold font-black text-base sm:text-lg flex items-center justify-center gap-2">
+              <span>🔔</span>
+              <span>정답 공개하기</span>
+            </button>
+
+            <button id="btn-next-q" onclick="handleNextAction()" class="hidden flex-1 sm:flex-none px-7 sm:px-9 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 text-slate-950 font-black text-base sm:text-lg shadow-lg shadow-sky-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+              <span id="btn-next-text">다음 문제로</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측: 실시간 모둠 점수판 (4 cols on lg, 3 cols on xl) -->
+      <aside class="lg:col-span-4 xl:col-span-3 glass-panel rounded-3xl p-4 sm:p-5 lg:sticky lg:top-20">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🏅</span>
+            <h2 class="text-base sm:text-lg font-black text-white">실시간 점수판</h2>
+          </div>
+          <button id="btn-sort-mode" onclick="toggleScoreboardSort()" class="text-xs px-2.5 py-1.5 rounded-lg btn-studio text-gold-300 font-bold" title="정렬 방식 전환">
+            순위순 ▾
+          </button>
+        </div>
+
+        <!-- 모둠 카드 리스트 -->
+        <div id="live-scoreboard-list" class="space-y-2.5 max-h-[62vh] overflow-y-auto pr-1">
+          <!-- JS로 실시간 렌더링 -->
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+          <span>보너스·감점 직접 조정 가능</span>
+          <button onclick="openReviewModal()" class="text-sky-300 hover:text-sky-200 font-semibold">📋 전체 문항표</button>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: 최종 골든벨 시상식 화면 (AWARDS CEREMONY)                       -->
+  <!-- ===================================================================== -->
+  <section id="view-results" class="hidden min-h-screen flex flex-col justify-center items-center px-4 py-10">
+    <div class="w-full max-w-4xl animate-slide-up">
+      <!-- 우승 헤더 -->
+      <div class="text-center mb-8">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-gold-400/20 border border-gold-400/40 text-gold-300 text-sm font-black mb-3">
+          🎊 10문항 완주! 희의 사회교실 · 경제체제 골든벨 🎊
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-black gold-text mb-2">최종 순위 & 시상식</h1>
+        <p id="winner-announcement" class="text-lg sm:text-xl text-slate-200 font-semibold">
+          영광의 골든벨 우승 모둠을 축하합니다!
+        </p>
+      </div>
+
+      <!-- 1~3위 시상대 (Podium) -->
+      <div id="podium-container" class="grid grid-cols-3 gap-3 sm:gap-5 items-end max-w-3xl mx-auto mb-8 pt-6">
+        <!-- JS로 동적 생성 -->
+      </div>
+
+      <!-- 전체 모둠 성적표 -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 mb-8 max-w-3xl mx-auto">
+        <h2 class="text-base sm:text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <span>📊</span> 전체 모둠 최종 점수
+        </h2>
+        <div id="final-ranking-list" class="space-y-2.5">
+          <!-- JS로 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- 마무리 액션 버튼 -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="openReviewModal()" class="px-6 py-3.5 rounded-2xl btn-studio text-white font-bold text-sm sm:text-base flex items-center gap-2">
+          <span>📚</span>
+          <span>10문항 정답·해설 총정리</span>
+        </button>
+        <button onclick="restartSameTeams()" class="px-7 py-3.5 rounded-2xl btn-gold font-black text-sm sm:text-base flex items-center gap-2">
+          <span>🔄</span>
+          <span>같은 모둠으로 다시 도전</span>
+        </button>
+        <button onclick="returnToSetupDirect()" class="px-6 py-3.5 rounded-2xl btn-studio text-slate-300 font-bold text-sm sm:text-base flex items-center gap-2">
+          <span>⚙️</span>
+          <span>처음 설정으로</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =========================================================================
+       1. 고1 통합사회 [경제체제] 핵심 객관식 10문항 데이터
+          (교육과정 성취기준: 자본주의의 전개, 경제 체제, 합리적 선택, 시장 실패)
+       ========================================================================= */
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1,
+        category: "경제체제의 유형",
+        question: "희소한 자원을 배분할 때 '무엇을, 어떻게, 누구를 위해 생산할 것인가'의 기본 경제 문제를 시장의 가격 기구(보이지 않는 손)에 의해 해결하는 경제 체제는?",
+        options: [
+          "시장 경제 체제",
+          "계획 경제 체제",
+          "전통 경제 체제",
+          "명령 경제 체제"
+        ],
+        answerIndex: 0,
+        explanation: "시장 경제 체제는 사유 재산권을 바탕으로 개인과 기업의 자유로운 경제 활동과 시장 가격의 조절 기능을 통해 자원을 효율적으로 배분합니다."
+      },
+      {
+        id: 2,
+        category: "시장 경제 vs 계획 경제",
+        question: "시장 경제 체제와 비교한 '계획 경제 체제'의 일반적인 특징으로 가장 적절한 것은?",
+        options: [
+          "생산 수단의 사유 재산권이 폭넓게 보장된다.",
+          "개인의 자유로운 이윤 추구로 창의성과 효율성이 극대화된다.",
+          "국가의 계획과 통제에 따라 생산과 분배가 결정된다.",
+          "시장 경쟁이 치열하여 빈부 격차가 크게 심화된다."
+        ],
+        answerIndex: 2,
+        explanation: "계획 경제 체제는 생산 수단을 국가가 소유하고 중앙 정부의 계획과 명령에 따라 자원을 배분합니다. 형평성을 추구하지만 경제적 유인이 부족해 효율성이 떨어지기 쉽습니다."
+      },
+      {
+        id: 3,
+        category: "자본주의의 전개 ①",
+        question: "16~18세기 신항로 개척과 절대 왕정 시기에 등장하였으며, 국가가 무역과 상업을 적극 보호·육성하는 '중상주의' 정책을 바탕으로 발전한 자본주의 형태는?",
+        options: [
+          "상업 자본주의",
+          "산업 자본주의",
+          "수정 자본주의",
+          "신자유주의"
+        ],
+        answerIndex: 0,
+        explanation: "상업 자본주의는 중상주의 정책 아래 상품의 유통과 교역(무역) 과정에서 이윤을 추구하며 자본을 축적했던 초기 자본주의 형태입니다."
+      },
+      {
+        id: 4,
+        category: "자본주의의 전개 ②",
+        question: "애덤 스미스가 『국부론』에서 제시한 '보이지 않는 손'의 역할을 강조하며, 국가의 개입을 최소화하는 '작은 정부(자유방임주의)'를 지향했던 시기는?",
+        options: [
+          "중상주의 시기",
+          "산업 자본주의",
+          "수정 자본주의",
+          "사회주의 계획 경제"
+        ],
+        answerIndex: 1,
+        explanation: "영국 산업 혁명 이후 전개된 산업 자본주의는 애덤 스미스의 자유방임주의를 바탕으로 국방·치안 등 최소한의 역할만 담당하는 '작은 정부(야경국가)'를 강조했습니다."
+      },
+      {
+        id: 5,
+        category: "자본주의의 전개 ③",
+        question: "1929년 세계 대공황으로 발생한 심각한 실업과 경기 침체를 극복하기 위해, 영국의 경제학자 케인스가 주장한 '수정 자본주의'의 정책 방향으로 옳은 것은?",
+        options: [
+          "공기업 민영화와 노동 시장의 유연화 추진",
+          "정부의 공공사업 확대 등 적극적인 시장 개입",
+          "복지 예산의 대폭 축소와 기업 규제 철폐",
+          "시장에 대한 모든 국가 개입 중단과 자유방임 회복"
+        ],
+        answerIndex: 1,
+        explanation: "수정 자본주의는 시장 실패를 해결하기 위해 정부가 공공사업(예: 미국의 뉴딜 정책)과 사회 보장 제도를 확대해 유효 수요를 창출하는 '큰 정부'의 역할을 강조했습니다."
+      },
+      {
+        id: 6,
+        category: "자본주의의 전개 ④",
+        question: "1970년대 석유 파동 이후 경기 침체와 물가 상승이 동시에 나타나는 (        ) 현상이 발생하자, '정부의 실패'를 비판하며 규제 완화와 민영화를 강조한 신자유주의가 등장하였다. 빈칸에 들어갈 용어는?",
+        options: [
+          "디플레이션 (Deflation)",
+          "스태그플레이션 (Stagflation)",
+          "뱅크런 (Bank Run)",
+          "인플레이션 타기팅 (Inflation Targeting)"
+        ],
+        answerIndex: 1,
+        explanation: "스태그플레이션(Stagnation + Inflation)은 경기 침체 속에서도 물가가 계속 오르는 현상입니다. 이를 계기로 큰 정부의 비효율을 비판하는 신자유주의가 대두되었습니다."
+      },
+      {
+        id: 7,
+        category: "현대 경제 체제",
+        question: "오늘날 대한민국을 비롯한 대부분의 국가가 채택하고 있으며, 시장 경제 체제를 기본으로 하되 시장의 한계를 보완하기 위해 정부의 개입을 허용하는 경제 체제는?",
+        options: [
+          "순수 시장 경제 체제",
+          "완전 계획 경제 체제",
+          "혼합 경제 체제",
+          "자급자족 경제 체제"
+        ],
+        answerIndex: 2,
+        explanation: "혼합 경제 체제는 시장 경제의 효율성과 계획 경제의 공공성·형평성을 조화시킨 체제로, 오늘날 대부분의 국가가 이 방식을 채택하고 있습니다."
+      },
+      {
+        id: 8,
+        category: "시장 실패와 정부의 역할",
+        question: "시장 가격 기구만으로는 자원이 효율적으로 배분되지 못하는 현상을 '시장 실패'라고 한다. 다음 중 시장 실패의 대표적인 사례로 보기 어려운 것은?",
+        options: [
+          "소수 기업이 시장을 지배하여 가격을 부당하게 올리는 독과점",
+          "수익성이 낮아 민간 기업이 충분히 공급하지 않는 국방·치안 등 공공재",
+          "공장이 정화 없이 폐수를 방류하여 주변 주민에게 피해를 주는 외부 불경제",
+          "소비자의 취향 변화로 인기가 떨어진 상품의 시장 가격이 하락하는 현상"
+        ],
+        answerIndex: 3,
+        explanation: "수요 감소에 따라 상품 가격이 자연스럽게 하락하는 것은 시장의 가격 기구가 정상적으로 작동하는 현상입니다. 독과점, 공공재 부족, 외부 효과, 정보 비대칭성이 시장 실패의 요인입니다."
+      },
+      {
+        id: 9,
+        category: "합리적 선택과 비용",
+        question: "제한된 자원으로 여러 대안 중 하나를 선택할 때, 선택으로 인해 포기하게 되는 다른 대안들 가운데 '가장 가치가 큰 대안의 가치'를 뜻하는 경제 개념은?",
+        options: [
+          "매몰 비용",
+          "기회비용",
+          "고정 비용",
+          "한계 비용"
+        ],
+        answerIndex: 1,
+        explanation: "합리적 선택은 편익이 기회비용(명시적 비용 + 암묵적 비용)보다 큰 대안을 고르는 것입니다. 이미 지출하여 회수할 수 없는 '매몰 비용'은 선택 시 고려하지 않아야 합니다."
+      },
+      {
+        id: 10,
+        category: "👑 파이널 골든벨 · 경제 주체",
+        question: "시장 경제의 지속 가능한 발전을 위한 각 경제 주체의 바람직한 역할로 옳지 않은 것은?",
+        options: [
+          "정부: 공정 거래법 집행을 통해 독과점을 규제하고 사회적 약자를 보호한다.",
+          "기업: 이윤 추구와 함께 환경 보호·준법 경영 등 사회적 책임(CSR/ESG)을 실천한다.",
+          "노동자: 정당한 노동 권리를 행사하고 성실하게 근로하여 생산성을 높인다.",
+          "소비자: 환경이나 노동 인권은 무시하고 오직 최저 가격만을 기준으로 소비한다."
+        ],
+        answerIndex: 3,
+        explanation: "현대의 소비자는 단순한 최저가 추구를 넘어 환경 보호, 공정 무역, 인권 등을 고려하는 '윤리적 소비'를 실천함으로써 시장 경제의 건전한 발전을 이끌어야 합니다."
+      }
+    ];
+
+    /* 모둠별 고유 컬러 팔레트 */
+    const TEAM_COLORS = [
+      { name: '루비', hex: '#f43f5e', bg: 'bg-rose-500' },
+      { name: '스카이', hex: '#38bdf8', bg: 'bg-sky-400' },
+      { name: '에메랄드', hex: '#34d399', bg: 'bg-emerald-400' },
+      { name: '앰버', hex: '#fbbf24', bg: 'bg-amber-400' },
+      { name: '바이올렛', hex: '#a78bfa', bg: 'bg-violet-400' },
+      { name: '오렌지', hex: '#fb923c', bg: 'bg-orange-400' },
+      { name: '핑크', hex: '#f472b6', bg: 'bg-pink-400' },
+      { name: '시안', hex: '#22d3ee', bg: 'bg-cyan-400' }
+    ];
+
+    const CHOICE_SYMBOLS = ['①', '②', '③', '④'];
+
+    /* =========================================================================
+       2. 전역 애플리케이션 상태 (Application State)
+       ========================================================================= */
+    const state = {
+      screen: 'setup',            // 'setup' | 'quiz' | 'results'
+      teams: [],                  // { id, name, score, colorHex, colorBg }
+      nextTeamId: 1,
+      timerDuration: 20,          // 기본 20초
+      pointsPerQuestion: 100,     // 기본 100점
+      soundEnabled: true,
+      autoStartTimer: false,
+
+      // 퀴즈 진행 상태
+      currentIndex: 0,
+      isRevealed: false,
+      doubleChance: false,
+      previewChoiceIndex: null,   // 정답 공개 전 선생님이 임시 클릭 표시용
+      completedQuestions: new Set(),
+
+      // 타이머 상태
+      timeLeft: 20,
+      timerInterval: null,
+      isTimerRunning: false,
+
+      // 점수판 정렬 및 정답 모둠 지급 관리
+      sortByRank: true,
+      selectedAwardTeamIds: new Set(),
+      // 문항별 지급 이력 { [qIndex]: { teamIds: number[], points: number } }
+      awardHistory: {}
+    };
+
+    /* =========================================================================
+       3. 효과음 엔진 (Tone.js Synthesizer - 외부 오디오 파일 없이 동작)
+       ========================================================================= */
+    const soundEngine = {
+      initialized: false,
+      synth: null,
+      polySynth: null,
+
+      async init() {
+        if (this.initialized || typeof Tone === 'undefined') return;
+        try {
+          await Tone.start();
+          this.synth = new Tone.Synth({
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+          }).toDestination();
+
+          this.polySynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.02, decay: 0.25, sustain: 0.2, release: 0.8 }
+          }).toDestination();
+          this.polySynth.volume.value = -6;
+          this.initialized = true;
+        } catch (err) {
+          console.warn('오디오 초기화 건너뜀:', err);
+        }
+      },
+
+      async playClick() {
+        if (!state.soundEnabled) return;
+        await this.init();
+        try {
+          this.synth?.triggerAttackRelease('C5', '32n');
+        } catch (e) {}
+      },
+
+      async playTick(urgent = false) {
+        if (!state.soundEnabled) return;
+        await this.init();
+        try {
+          this.synth?.triggerAttackRelease(urgent ? 'A5' : 'E5', '64n');
+        } catch (e) {}
+      },
+
+      async playTimeUp() {
+        if (!state.soundEnabled) return;
+        await this.init();
+        try {
+          const now = Tone.now();
+          this.polySynth?.triggerAttackRelease(['C3', 'F#3'], '4n', now);
+          this.polySynth?.triggerAttackRelease(['B2', 'F3'], '2n', now + 0.28);
+        } catch (e) {}
+      },
+
+      async playReveal() {
+        if (!state.soundEnabled) return;
+        await this.init();
+        try {
+          const now = Tone.now();
+          this.polySynth?.triggerAttackRelease('C5', '16n', now);
+          this.polySynth?.triggerAttackRelease('E5', '16n', now + 0.08);
+          this.polySynth?.triggerAttackRelease('G5', '16n', now + 0.16);
+          this.polySynth?.triggerAttackRelease(['C6', 'E6', 'G6'], '2n', now + 0.24);
+        } catch (e) {}
+      },
+
+      async playPoints() {
+        if (!state.soundEnabled) return;
+        await this.init();
+        try {
+          const now = Tone.now();
+          this.synth?.triggerAttackRelease('G5', '16n', now);
+          this.synth?.triggerAttackRelease('C6', '8n', now + 0.09);
+        } catch (e) {}
+      },
+
+      async playFanfare() {
+        if (!state.soundEnabled) return;
+        await this.init();
+        try {
+          const now = Tone.now();
+          this.polySynth?.triggerAttackRelease(['C4', 'G4', 'C5'], '8n', now);
+          this.polySynth?.triggerAttackRelease(['E4', 'G4', 'E5'], '8n', now + 0.18);
+          this.polySynth?.triggerAttackRelease(['G4', 'B4', 'G5'], '8n', now + 0.36);
+          this.polySynth?.triggerAttackRelease(['C4', 'E4', 'G4', 'C5', 'E5', 'G5'], '1n', now + 0.56);
+        } catch (e) {}
+      }
+    };
+
+    /* =========================================================================
+       4. 컨페티(폭죽 꽃가루) 애니메이션 시스템 (반응형 Canvas)
+       ========================================================================= */
+    const confetti = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      animFrame: null,
+
+      init() {
+        this.canvas = document.getElementById('confetti-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      burst(count = 85) {
+        if (!this.canvas) return;
+        const colors = ['#facc15', '#fde047', '#38bdf8', '#34d399', '#f43f5e', '#a78bfa', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: window.innerWidth * (0.2 + Math.random() * 0.6),
+            y: window.innerHeight * 0.35 + (Math.random() - 0.5) * 100,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 13 - 4,
+            size: Math.random() * 8 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            life: 1,
+            decay: 0.008 + Math.random() * 0.008
+          });
+        }
+        if (!this.animFrame) {
+          this.loop();
+        }
+      },
+
+      loop() {
+        if (!this.ctx || !this.canvas) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32; // 중력
+          p.vx *= 0.99; // 공기 저항
+          p.rotation += p.vRot;
+          p.life -= p.decay;
+
+          if (p.life <= 0 || p.y > this.canvas.height + 20) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate((p.rotation * Math.PI) / 180);
+          this.ctx.globalAlpha = Math.max(0, p.life);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.6);
+          this.ctx.restore();
+        }
+
+        if (this.particles.length > 0) {
+          this.animFrame = requestAnimationFrame(() => this.loop());
+        } else {
+          this.animFrame = null;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+      }
+    };
+
+    /* =========================================================================
+       5. UI 유틸리티 (토스트 알림 & 커스텀 확인 모달)
+       ========================================================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        info: 'bg-royal-800/95 border-sky-400/50 text-sky-100',
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        gold: 'bg-amber-950/95 border-gold-400/70 text-gold-200',
+        warning: 'bg-rose-950/95 border-rose-400/60 text-rose-100'
+      };
+      toast.className = `px-5 py-3 rounded-2xl border backdrop-blur-md shadow-2xl font-bold text-sm sm:text-base animate-slide-up ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+
+    let confirmCallback = null;
+    function showConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    /* =========================================================================
+       6. 모둠 설정 및 초기화 로직 (SETUP)
+       ========================================================================= */
+    function resetDefaultTeams() {
+      state.teams = [];
+      state.nextTeamId = 1;
+      for (let i = 0; i < 6; i++) {
+        const color = TEAM_COLORS[i % TEAM_COLORS.length];
+        state.teams.push({
+          id: state.nextTeamId++,
+          name: `${i + 1}모둠`,
+          score: 0,
+          colorHex: color.hex,
+          colorBg: color.bg
+        });
+      }
+      renderSetupTeams();
+    }
+
+    function addTeam() {
+      if (state.teams.length >= 8) {
+        showToast('최대 8개 모둠까지 추가할 수 있습니다.', 'warning');
+        return;
+      }
+      soundEngine.playClick();
+      const idx = state.teams.length;
+      const color = TEAM_COLORS[idx % TEAM_COLORS.length];
+      state.teams.push({
+        id: state.nextTeamId++,
+        name: `${idx + 1}모둠`,
+        score: 0,
+        colorHex: color.hex,
+        colorBg: color.bg
+      });
+      renderSetupTeams();
+    }
+
+    function removeTeam(teamId) {
+      if (state.teams.length <= 2) {
+        showToast('최소 2개 모둠 이상이 필요합니다.', 'warning');
+        return;
+      }
+      soundEngine.playClick();
+      state.teams = state.teams.filter(t => t.id !== teamId);
+      renderSetupTeams();
+    }
+
+    function updateTeamName(teamId, value) {
+      const team = state.teams.find(t => t.id === teamId);
+      if (team) {
+        team.name = value.trim() || `모둠 ${teamId}`;
+      }
+    }
+
+    function renderSetupTeams() {
+      const list = document.getElementById('setup-team-list');
+      const countBadge = document.getElementById('setup-team-count');
+      countBadge.textContent = `${state.teams.length}개 모둠`;
+
+      list.innerHTML = state.teams.map((team, idx) => `
+        <div class="flex items-center gap-2.5 bg-royal-900/75 border border-white/10 rounded-2xl px-3.5 py-2.5 focus-within:border-gold-400/70 transition">
+          <span class="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm" style="background-color: ${team.colorHex}; box-shadow: 0 0 10px ${team.colorHex}80;"></span>
+          <input
+            type="text"
+            maxlength="12"
+            value="${escapeHtml(team.name)}"
+            onchange="updateTeamName(${team.id}, this.value)"
+            class="bg-transparent text-white font-bold text-sm sm:text-base w-full focus:outline-none placeholder-slate-500"
+            placeholder="모둠 이름 입력"
+            aria-label="${idx + 1}번째 모둠 이름"
+          />
+          <button
+            type="button"
+            onclick="removeTeam(${team.id})"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0"
+            title="모둠 삭제"
+            aria-label="${escapeHtml(team.name)} 삭제"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+
+      const addBtn = document.getElementById('btn-add-team');
+      addBtn.disabled = state.teams.length >= 8;
+      addBtn.classList.toggle('opacity-40', state.teams.length >= 8);
+    }
+
+    function setTimerDuration(sec) {
+      state.timerDuration = sec;
+      soundEngine.playClick();
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+        const isActive = Number(btn.dataset.sec) === sec;
+        btn.className = isActive
+          ? 'timer-preset-btn py-2.5 rounded-xl font-display font-black text-sm bg-gold-400 text-slate-950 shadow-lg shadow-gold-400/30 transition'
+          : 'timer-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio text-slate-300';
+      });
+    }
+
+    function setPointsPerQuestion(pts) {
+      state.pointsPerQuestion = pts;
+      soundEngine.playClick();
+      document.querySelectorAll('.points-preset-btn').forEach(btn => {
+        const isActive = Number(btn.dataset.pts) === pts;
+        btn.className = isActive
+          ? 'points-preset-btn py-2.5 rounded-xl font-display font-black text-sm bg-gold-400 text-slate-950 shadow-lg shadow-gold-400/30 transition'
+          : 'points-preset-btn py-2.5 rounded-xl font-display font-bold text-sm btn-studio text-slate-300';
+      });
+    }
+
+    function toggleSound(enabled) {
+      state.soundEnabled = enabled;
+      document.getElementById('toggle-sound-setup').checked = enabled;
+      const icon = document.getElementById('sound-icon-quiz');
+      if (icon) icon.textContent = enabled ? '🔊' : '🔇';
+      if (enabled) soundEngine.playClick();
+    }
+
+    function toggleAutoStart(enabled) {
+      state.autoStartTimer = enabled;
+      soundEngine.playClick();
+    }
+
+    /* =========================================================================
+       7. 화면 전환 및 퀴즈 진행 로직 (QUIZ FLOW)
+       ========================================================================= */
+    function switchScreen(screenName) {
+      state.screen = screenName;
+      document.getElementById('view-setup').classList.toggle('hidden', screenName !== 'setup');
+      document.getElementById('view-quiz').classList.toggle('hidden', screenName !== 'quiz');
+      document.getElementById('view-results').classList.toggle('hidden', screenName !== 'results');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuizShow() {
+      // 모든 모둠 이름 최신화 및 점수 리셋
+      state.teams.forEach(t => { t.score = 0; });
+      state.currentIndex = 0;
+      state.completedQuestions.clear();
+      state.awardHistory = {};
+      state.doubleChance = false;
+
+      soundEngine.playReveal();
+      switchScreen('quiz');
+      loadQuestion(0);
+      renderScoreboard();
+      showToast('🔔 희의 사회교실 골든벨이 시작되었습니다!', 'gold');
+    }
+// ... existing code ... -->
